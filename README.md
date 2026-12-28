@@ -1,10 +1,16 @@
 # Đua xe đường phố
 
-[Chơi ngay trên GitHub Pages](https://hoangne1404.github.io/dua-xe-duong-pho/)
+[Chơi trên Cloudflare Pages](https://dua-xe-duong-pho.pages.dev/) · [Chơi trên GitHub Pages](https://hoangne1404.github.io/dua-xe-duong-pho/)
 
 Chọn tay lái, xe và **Dạo phố** để khám phá thành phố, phố tuyết và Ba Đình. Chọn **Đua 1 vòng** để tính giờ qua các chốt.
 
 Trình duyệt cần hỗ trợ WebGL 2 và giải nén gzip qua DecompressionStream. Nên dùng Wi-Fi khi chơi lần đầu. Các model lớn được chia thành nhiều tệp, tải khi cần và ghép lại trong trình duyệt.
+
+## Âm thanh và bộ nhớ
+
+Phiên bản GitHub dùng Cloudflare Pages để tải nhạc và các gói model nhẹ. Hai trang lưu tiến trình riêng.
+
+Trong Cài đặt, chọn We Come Alive hoặc We Come Alive Part 2 và phiên bản có lời, không lời, chỉ giọng hát hoặc tắt. Game giữ các tài nguyên đã mở trên thiết bị khi trình duyệt cho phép. Chọn Cực đại ở cửa hàng để tải bản gốc của nhân vật và xe.
 
 ## Điều khiển
 
@@ -32,7 +38,7 @@ Hai lối từ thành phố ra đường đua đã nâng mặt cầu. Ở Ba Đ�
 
 ## Lưu tiến trình
 
-Bản GitHub Pages lưu trên trình duyệt của thiết bị đang chơi. Xóa dữ liệu trang sẽ xóa tiến trình. Bản này không kèm dữ liệu tài khoản, phim, nhạc riêng hay model bổ sung của người chơi.
+Bản GitHub Pages lưu trên trình duyệt của thiết bị đang chơi. Xóa dữ liệu trang sẽ xóa tiến trình. Bản này không kèm dữ liệu tài khoản, phim riêng hay model bổ sung của người chơi.
 
 Để chạy bản có tài khoản riêng, tải toàn bộ kho về, giải nén `backend.zip` vào cùng thư mục với index.html và chạy `node server.cjs` bằng Node.js 24. Mở http://127.0.0.1:4178/ để thử. Khi triển khai riêng, đặt PUBLIC_ORIGIN thành địa chỉ HTTPS, đặt DATA_DIR ở nơi lưu bền vững ngoài thư mục web và dùng reverse proxy HTTPS tới cổng PORT (mặc định 4178).
 

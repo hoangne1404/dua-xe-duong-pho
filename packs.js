@@ -126,5 +126,85 @@ export const packs={
    "Y.glb.0.bin",
    "Y.glb.1.bin"
   ]
+ },
+ "track0.bin": {
+  "size": 22313156,
+  "parts": [
+   "track0.bin"
+  ]
+ },
+ "track1.bin": {
+  "size": 12822140,
+  "parts": [
+   "track1.bin"
+  ]
+ },
+ "android18.fast.bin": {
+  "size": 11021900,
+  "parts": [
+   "android18.fast.bin"
+  ]
+ },
+ "Y.fast.bin": {
+  "size": 12923752,
+  "parts": [
+   "Y.fast.bin"
+  ]
+ },
+ "cast6.fast.bin": {
+  "size": 763288,
+  "parts": [
+   "cast6.fast.bin"
+  ]
+ },
+ "fleet-P.fast.bin": {
+  "size": 9256860,
+  "parts": [
+   "fleet-P.fast.bin"
+  ]
+ },
+ "fleet-S.fast.bin": {
+  "size": 5585712,
+  "parts": [
+   "fleet-S.fast.bin"
+  ]
+ },
+ "fleet-Y.fast.bin": {
+  "size": 5023464,
+  "parts": [
+   "fleet-Y.fast.bin"
+  ]
+ },
+ "fleet-M.fast.bin": {
+  "size": 8397668,
+  "parts": [
+   "fleet-M.fast.bin"
+  ]
+ },
+ "P.fast.bin": {
+  "size": 48547160,
+  "parts": [
+   "P.fast.bin.0.bin",
+   "P.fast.bin.1.bin",
+   "P.fast.bin.2.bin"
+  ]
+ },
+ "F.fast.bin": {
+  "size": 6402620,
+  "parts": [
+   "F.fast.bin"
+  ]
+ },
+ "S.fast.bin": {
+  "size": 26565108,
+  "parts": [
+   "S.fast.bin"
+  ]
+ },
+ "M.fast.bin": {
+  "size": 29883972,
+  "parts": [
+   "M.fast.bin"
+  ]
  }
 }

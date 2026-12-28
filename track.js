@@ -237,27 +237,29 @@ export function roads(scene){
    if(key!=='always')districts.push({x,z,mesh})
   }
  }
+const full=document.getElementById('quality').selectedIndex===3
  return Promise.all([0,1].map(async i=>{
- let [b,t]=await Promise.all([unpackFile(i+'.bin'),loader.loadAsync('Model_'+i+'.jpg')])
+ let [b,t]=await Promise.all([unpackFile('track'+i+'.bin'),loader.loadAsync(full?'Model_'+i+'.jpg':'https://dua-xe-duong-pho.pages.dev/road'+i+'.jpg')])
  let start=0
  if(phone&&t.image.width>2048&&typeof createImageBitmap==='function'){
   try{t.image=await createImageBitmap(t.image,{resizeWidth:2048,resizeHeight:Math.round(t.image.height*2048/t.image.width),imageOrientation:'flipY',resizeQuality:'high'})
-  t.flipY=false;t.needsUpdate=true}catch{ /* Keep the original on browsers without bitmap resize. */ }
+  t.flipY=false;t.needsUpdate=true}catch{}
  }
- t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+ t.colorSpace=T.SRGBColorSpace;t.anisotropy=phone?2:4
  let material=new T.MeshBasicMaterial({map:t,side:T.DoubleSide})
  for(let count of tiles[i]){
- let arr=new T.InterleavedBuffer(new Float32Array(b,start*20,count*5),5),g=new T.BufferGeometry()
- start+=count
- let raw=arr.array
- for(let j=0;j<raw.length;j+=15){
- let a=(raw[j]+raw[j+5]+raw[j+10])/3,b=(raw[j+2]+raw[j+7]+raw[j+12])/3
- if(Math.abs(Math.abs(a)-W)<6&&b>78)for(let n of [j,j+5,j+10])raw[n+1]=Math.min(raw[n+1],-2.75)
+  const vertices=new Uint32Array(b,start,1)[0];start+=4
+  const arr=new T.InterleavedBuffer(new Float32Array(b,start,vertices*5),5),g=new T.BufferGeometry()
+  start+=vertices*20
+  const ids=new Uint32Array(b,start,count);start+=count*4
+  let idx=0
+  for(let k=0;k<count;k++)ids[k]=idx=(idx+ids[k])>>>0
+  g.setIndex(new T.BufferAttribute(vertices<65536?new Uint16Array(ids):ids,1))
+  g.setAttribute('position',new T.InterleavedBufferAttribute(arr,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(arr,2,3))
+  const mesh=new T.Mesh(g,material);mesh.scale.set(8,1,8);mesh.position.set(X,H,Z);scene.add(mesh)
+  mesh.updateMatrixWorld(true);g.computeBoundingBox();g.computeBoundingSphere()
+  terrain.push({mesh,bounds:g.boundingBox.clone().applyMatrix4(mesh.matrixWorld)});lastBlock=''
  }
- g.setAttribute('position',new T.InterleavedBufferAttribute(arr,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(arr,2,3))
- let mesh=new T.Mesh(g,material);mesh.scale.set(8,1,8);mesh.position.set(X,H,Z);scene.add(mesh)
- mesh.updateMatrixWorld(true);g.computeBoundingBox()
- terrain.push({mesh,bounds:g.boundingBox.clone().applyMatrix4(mesh.matrixWorld)});lastBlock=''
- }
+ if(start!==b.byteLength)throw Error('Invalid track data')
  }))
 }

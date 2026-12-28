@@ -30,7 +30,7 @@ import {createTower} from './tower.js'
 import {playlist} from './playlist.js'
 import {television} from './television.js'
 import {showroom} from './showroom.js'
-import {driver} from './rider.js'
+import {driver,warmDriver} from './rider.js'
 import {roads,roadLighting,updateRoads,path,near,heading,X,Z,W,H,bridges,edge} from './track.js'
 const $=s=>document.getElementById(s),all=s=>[...document.querySelectorAll(s)],menu=$('menu'),hud=$('hud'),settings=$('settings'),keys={},clamp=T.MathUtils.clamp,PI=Math.PI
 const {data,save,flush}=await account()
@@ -38,7 +38,7 @@ for(let i=0;i<7;i++)data.lv[i]??=0
 let scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.065,16000),renderer=new T.WebGLRenderer({antialias:!phone,powerPreference:'high-performance'})
 document.body.append(renderer.domElement)
 renderer.toneMapping=T.ACESFilmicToneMapping
-const world=createWorld(scene),city=createCity(scene),tower=createTower(scene),island=roads(scene)
+const world=createWorld(scene),city=createCity(scene),tower=createTower(scene),island=Promise.resolve().then(()=>roads(scene))
 scene.environment=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture
 scene.environmentIntensity=.42
 scene.add(new T.HemisphereLight(0xf9f5ff,0x909bcc,.55))
@@ -601,16 +601,16 @@ function config(){
  tracks.config();tv.config();if(!$('petChoice').selectedIndex)buddy.hide();else buddy.preload($('petChoice').selectedIndex);cheers.muted=$('silence').checked
  save()
 }
-let renderScale=1,frameAverage=22,checkAt=0
+let renderScale=1,frameAverage=22,checkAt=0,overBudget=false
 function size(){
  const ultra=$('quality').selectedIndex===3
- const maximum=phone?[410000,720000,1150000,1780000][$('quality').selectedIndex]:ultra?8294400:[850000,1950000,3686400][quality]
+ const maximum=phone?[360000,580000,1050000,1780000][$('quality').selectedIndex]:ultra?8294400:[780000,1450000,3400000][quality]
  const ratio=ultra?Math.min(2,Math.max(1.5,devicePixelRatio)):[.8,1,Math.min(Math.max(devicePixelRatio,1.18),1.5)][quality]
  renderer.setPixelRatio(Math.min(ratio,Math.sqrt(maximum/(innerWidth*innerHeight)))*renderScale);renderer.setSize(innerWidth,innerHeight)
  home.refresh()
  camera.aspect=innerWidth/innerHeight;film.resize(renderer.domElement.width,renderer.domElement.height);world.resize(quality===2?1050:480,quality===2?620:270)
 }
-for(let e of opts){let v=data.prefs[e.id];if(v!=null){if(e.tagName==='SELECT')e.selectedIndex=v;else if(e.type==='checkbox')e.checked=v;else e.value=v}e.oninput=()=>{config();if(e.id==='quality'){renderScale=1;size()}}}
+for(let e of opts){let v=data.prefs[e.id];if(v!=null){if(e.tagName==='SELECT')e.selectedIndex=v;else if(e.type==='checkbox')e.checked=v;else e.value=v}e.oninput=()=>{config();if(e.id==='quality'){renderScale=1;overBudget=false;size();if(!playing)load()}}}
 config();size();onresize=size
 function sound(){
  tracks.start()
@@ -659,6 +659,7 @@ async function load(){
  epoch++;let id=++serial,c=data.car;showOriginal=false;if(dragon)dragon.obj.visible=false;ready=false;$('myHome').disabled=true;$('go').disabled=$('free').disabled=true;$('go').textContent='Đang tải…';ui()
  try{
  if(flying()){
+ body.position.y=body.rotation.x=0
  if(!dragon){dragon=makeDragon();scene.add(dragon.obj)}
  await person();if(id!==serial)return;dragon.obj.visible=true;ready=true;$('go').disabled=$('free').disabled=false;$('go').textContent='Cất cánh';ui();return
  }
@@ -678,6 +679,10 @@ async function load(){
  }
  const bb=new T.Box3().setFromObject(pivot,true)
  carRadius=Math.hypot(Math.max(Math.abs(bb.min.x),Math.abs(bb.max.x)),Math.max(Math.abs(bb.min.z),Math.abs(bb.max.z)))+.12
+ // The two motorcycle tyres have different rolling radii. Pitch the whole
+ // assembly (including the rider) to seat both wheels on the same plane.
+ body.rotation.x=c===0?-.02023:0
+ body.position.y=c===0?-.0915:-.022
  spinWheels=wheelDrive(pivot,c);model=pivot;body.add(model);await person();if(id!==serial)return
  $('myHome').disabled=false;shadow.scale.set(c?.96:.37,c?2:1.21,1)
  ready=true;$('go').disabled=$('free').disabled=false;$('go').textContent='Đua 1 vòng';ui()
@@ -946,6 +951,7 @@ function draw(){
  $('info').textContent=(cruise?'I • '+cruiseKmh+' km/h':vel<0?'R':'D')+'  •  '+Math.floor(trip)+' m'
  $('race').textContent=signal||(performance.now()<until?notice:racing?'':'TỰ DO　 /　'+(z>=-100?'Phố ven hồ':Math.abs(x-830)<15&&z>GOLD_END?'Cầu Vàng':'Wilkesboro'))
 }
+if(data.id===0)warmDriver()
 reset();load()
 let prev=performance.now()
 const canvas3d=renderer.domElement
@@ -959,7 +965,7 @@ canvas3d.addEventListener('webglcontextrestored',()=>{
 })
 function frame(now){
  requestAnimationFrame(frame)
- if(wasLost||renderer.getContext().isContextLost())return
+ if(wasLost||renderer.getContext().isContextLost()||document.hidden)return
  try{tick(now)}
  catch(error){
   if(!renderFallback)console.error(error)
@@ -985,9 +991,10 @@ function tick(now){
  if(paused){home.quiet();if(engine)engine.gain.setTargetAtTime(0,ctx.currentTime,.05);cheers.volume=0;return}
  if(playing&&elapsed>0&&!document.hidden&&(!home.inside||home.mode||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)){
  frameAverage+=.06*(Math.min(100,elapsed)-frameAverage)
- if(now>checkAt){checkAt=now+3200
+ if(now>checkAt){checkAt=now+1800
+ if(frameAverage>34)overBudget=true;else if(frameAverage<21)overBudget=false
  const floor=$('quality').selectedIndex===3?.78:.66
- let nextScale=frameAverage>32?Math.max(floor,renderScale-.08):frameAverage<20?Math.min(1,renderScale+.06):renderScale
+ let nextScale=frameAverage>32?Math.max(floor,renderScale-(frameAverage>50?.15:.08)):frameAverage<20?Math.min(1,renderScale+.06):renderScale
  if(nextScale!==renderScale){renderScale=nextScale;size()}
  }
  }
@@ -1011,7 +1018,7 @@ function tick(now){
  else yard.update(0,sim,10000,0,0)
  if(!hanoi&&!snowy&&playing&&!flying())market.update(dt,x,z,sim,walking)
  if(!hanoi&&!snowy&&playing)streets.update(dt,x,z,sim,park,carRadius)
- if(!hanoi&&!snowy)updateRoads(playing?x:bridges[0],playing?z:-247,quality,sim,$('mood').selectedIndex)
+ if(playing&&!hanoi&&!snowy)updateRoads(x,z,overBudget&&$('quality').selectedIndex<3?Math.max(0,quality-1):quality,sim,$('mood').selectedIndex)
  if(!hanoi&&!snowy)roadLighting(x,z,yaw,$('mood').selectedIndex,playing&&!walking&&!flying(),!data.car)
  if(playing&&!paused){
   frameTravel=0;signal='';countdown=Math.max(0,countdown-dt)
@@ -1135,13 +1142,13 @@ function tick(now){
  let act=t%60/60
  world.update(t,mood,$('mood').selectedIndex===3);city.update(t,act,mood);tower.update(t,act,mood)
  banks.update(t,act,mood);boats.update(t,act,mood);swarm.update(t,act,center,camera,.972);world.spill(center,act)
- if(!renderFallback&&!phone&&z>-1630&&z<530&&frames%[120,20,4][quality]===0){vehicle.visible=false;world.reflect(renderer,camera);renderer.setRenderTarget(null)}
+ if(!renderFallback&&!phone&&quality>0&&(!overBudget||$('quality').selectedIndex===3)&&z>-1630&&z<530&&frames%[120,20,4][quality]===0){vehicle.visible=false;world.reflect(renderer,camera);renderer.setRenderTarget(null)}
  }
  frames++
  vehicle.visible=!first&&!flying()&&!showOriginal
  cockpit(first,bike,renderer,active,camera,vel,steer,data.fuel,frames,quality,view)
  if(first)buddy.pass(renderer,sim,bike,view,steer)
- if(!renderFallback&&!snowy&&(quality>(phone?1:0)||[2,4].includes($('mood').selectedIndex)))film.render(active,camera,t,[2,4].includes($('mood').selectedIndex)?2:0,quality===2)
+ if(!renderFallback&&!snowy&&((quality===2&&(!overBudget||$('quality').selectedIndex===3))||[2,4].includes($('mood').selectedIndex)))film.render(active,camera,t,[2,4].includes($('mood').selectedIndex)?2:0,quality===2)
  else renderer.render(active,camera)
 }
 requestAnimationFrame(frame)

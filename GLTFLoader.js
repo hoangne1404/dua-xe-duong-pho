@@ -121,11 +121,17 @@ import { toTrianglesDrawMode } from './BufferGeometryUtils.js';
  * @three_import import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  */
 class GLTFLoader extends Loader {
- async loadAsync(url,onProgress){
+async loadAsync(url,onProgress){
+  const alt=url.replace(/\.glb$/,'.fast.bin')
+  if(alt!==url&&Object.hasOwn(packs,alt)&&document.getElementById('quality')?.selectedIndex!==3){
+   try{const g=await this.parseAsync(await unpackFile(alt),'./');g.scene.userData.compact=true;return g}
+   catch(err){console.warn('Loading full model',url,err)}
+  }
+  if(url==='cast6.glb')return this.parseAsync(await unpackFile(url),'./')
   if(!Object.hasOwn(packs,url))return super.loadAsync(url,onProgress)
-  const bytes=await unpackFile(url)
-  return this.parseAsync(bytes,'./')
+  return this.parseAsync(await unpackFile(url),'./')
  }
+
 
 
 	/**
@@ -257,6 +263,9 @@ class GLTFLoader extends Loader {
 	 * @param {onErrorCallback} onError - Executed when errors occur.
 	 */
 	load( url, onLoad, onProgress, onError ) {
+    if(url==='cast6.glb'&&document.getElementById('quality')?.selectedIndex!==3){
+      this.loadAsync(url,onProgress).then(onLoad,onError||console.error);return
+    }
 
 		const scope = this;
 

@@ -97,6 +97,7 @@ export function environment(scene){
  g.scale.setScalar([100,1,1,.755,1,1][slot])
  g.position.set(...[[0,.004,0],[0,.397,.223],[5,0,9.912],[0,.009,0],[0,.133,0],[0,-.015,0]][slot])
  pivot.rotation.y=slot===1?Math.PI:slot===3?Math.PI/2:0
+ pivot.position.y=slot===1?-.0915:-.022;if(slot===1)pivot.rotation.x=.02023
  g.traverse(o=>{if(!o.isMesh)return;let m=o.material
  if(/windows|^glass$|Light_Glass/i.test(m.name)){m.transparent=true;m.opacity=.28;m.alphaTest=0;m.depthWrite=false}
  else if(slot===0&&!/badges|emiss/i.test(m.name)){m.transparent=false;m.depthWrite=true;m.opacity=1;m.alphaTest=0}

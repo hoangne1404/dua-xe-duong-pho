@@ -33,17 +33,22 @@ async function source(i){
  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
  g.traverse(o=>{if(o.isMesh)o.material=new T.MeshStandardMaterial({map,side:T.DoubleSide,alphaTest:.36})});return g
 }
+function sourceFor(i){
+ const key=i|| (document.getElementById('quality').selectedIndex===3?'full':'balanced')
+ return cache[key]??=source(i).catch(error=>{delete cache[key];throw error})
+}
+export function warmDriver(){sourceFor(0).catch(()=>{})}
 export async function driver(i,c){
- const bike=!c,g=(await(cache[i]??=source(i))).clone(),root=new T.Group(),smooth=T.MathUtils.smoothstep
+ const bike=!c,g=(await sourceFor(i)).clone(),root=new T.Group(),smooth=T.MathUtils.smoothstep
  root.position.set(...[[0,.872,.055],[-.38,.365,.48],[-.38,.416,.55],[-.302,.827,.194],[-.244,.308,.35],[0,.59,.1]][c])
  if(!i){
-  const rig=fitRig(g,'Android'),detail=distanceMode(rig.group)
+  const rig=fitRig(g,'Android'),detail=g.userData.compact?undefined:distanceMode(rig.group)
   const place=()=>{rig.group.position.set(0,-.9,0);rig.group.rotation.set(0,Math.PI,0);rig.group.scale.setScalar(1);root.add(rig.group)}
   place()
   return {group:root,detail,wrist:rig.wrist,makeWalker(){
    rig.group.removeFromParent();rig.group.position.set(0,0,0);rig.group.rotation.set(0,0,0)
    return {...rig,dispose:place}
-  },animate(turn){if(rig.group.parent===root)rig.sit(c,turn)},dispose(){detail(null);rig.dispose()}}
+  },animate(turn){if(rig.group.parent===root)rig.sit(c,turn)},dispose(){detail?.(null);rig.dispose()}}
  }
  if(c===4)g.scale.setScalar(.92)
  if(c===5)g.scale.setScalar(.94)
