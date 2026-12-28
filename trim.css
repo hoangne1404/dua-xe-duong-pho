@@ -1,0 +1,32 @@
+body{--a:#c3ff52;background:#08121c;font-family:"Segoe UI",sans-serif}
+.locked{display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse at 20% 25%,#203d51,transparent 58%),linear-gradient(120deg,#071222,#101827)}
+.locked>*:not(#auth){display:none!important}
+#auth{width:min(376px,92vw);padding:32px;border:1px solid #ffffff21;border-radius:20px;background:#0c1625f2;box-shadow:0 30px 100px #0005}
+.brand{font:bold italic 38px "Segoe UI";letter-spacing:-2px;margin-bottom:26px}
+#auth label{align-items:stretch;flex-direction:column;font-size:14px;color:#c9d7e9}
+#auth input{cursor:text;font-weight:400;min-width:0;color:white;padding:12px}
+#auth #importOld{flex-direction:row;justify-content:start;align-items:center}
+#authError,#sync{color:#ffbd83;font-size:14px}
+#authError:not(:empty){margin-bottom:15px}
+#sync{position:fixed;bottom:10px;left:20px;z-index:10;background:#102134;padding:8px}
+#auth button{font-size:15px;padding:12px}
+#settings{left:50%;transform:translateX(-50%);width:min(440px,94vw)}
+#settings details{margin:18px 0;background:#ffffff09;padding:12px;border-radius:10px}
+#settings summary{cursor:pointer}
+#settings p{font-size:13px}
+hr{border:0;border-top:1px solid #ffffff20;margin:15px 0}
+#settings #logout{font-size:13px}
+#race:empty,#info:empty,#fuel:empty,#msg:empty{display:none}
+#msg{margin-top:7px}
+#menu #code{cursor:text}#menu .row:has(#go){margin-top:14px}
+#menu .row:has(.person){display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+.person{font-size:13px}.person>span,.person img{display:grid;place-items:center;height:58px!important;margin-bottom:4px;border-radius:6px}
+.eighteen{font:bold italic 32px Arial;color:#e3ecff;background:repeating-linear-gradient(105deg,#264782 0 12px,#2b4c8b 12px 20px)}
+#menu .row:has(#go)>button{font-size:14px;padding:12px 3px}
+#race{font-size:14px;max-width:95vw;white-space:normal}
+#tip{display:none}
+body.pc header,body.pc #hud{display:none}
+#menu{background:#091323ed;backdrop-filter:blur(12px)}
+button.on{background:#203533}
+button:disabled{opacity:.55}
+@media(max-width:620px){header{padding:10px;font-size:12px}header strong{font-size:16px}header button{padding:7px}#gold{margin-right:0}#race{top:53px;width:max-content}#map:not(.full){width:120px}#fuel{font-size:11px}}

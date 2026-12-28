@@ -1,0 +1,77 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đua xe đường phố</title><link rel="icon" type="image/png" href="cover.png"><link rel="apple-touch-icon" href="cover.png"><meta name="theme-color" content="#15152a"><link rel="stylesheet" href="cinema.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091323;color:#f4f6ff;font:15px Segoe UI,Arial;overflow:hidden;--a:#c3ff52}canvas{display:block}button,select,input{font:inherit;color:inherit;background:#192339;border:1px solid #ffffff30;padding:10px;border-radius:8px;cursor:pointer;font-weight:600;accent-color:var(--a)}button:hover,button.on{border-color:var(--a);color:var(--a)}.primary{color:#101822!important;background:var(--a);border:0;padding:15px;font-size:17px}.row,label,header{display:flex;gap:8px;align-items:center;justify-content:space-between}.row>*{flex:1;min-width:0}header{position:fixed;top:0;width:100%;padding:18px 3%;background:linear-gradient(#051026c9,transparent);z-index:2}strong{font-size:22px;font-style:italic;letter-spacing:-1px}em,b{color:var(--a)}#gold{color:#ffdc73;margin-left:auto;margin-right:14px}section{position:fixed;top:80px;left:3%;width:min(370px,94%);max-height:calc(100vh - 104px);overflow:auto;background:#081020ed;border:1px solid #ffffff24;border-radius:18px;padding:21px;scrollbar-width:thin}small{display:block;color:#abb8cf;font-weight:600;letter-spacing:2px;font-size:11px;margin:17px 0 9px}h1{font-size:32px;line-height:1;margin:6px 0 15px;font-style:italic}img{width:100%;height:82px;object-fit:cover;border-radius:5px;display:block;margin-bottom:5px}.person{padding:4px}.car{padding:10px 1px;font-size:13px}.car:nth-child(3){flex:1.32}#stats{font-size:14px;padding:10px 0}#upgrade{width:100%;margin-bottom:12px}#msg{color:#ffda78;min-height:23px;font-size:13px}label{margin:16px 0}#hud{position:fixed;inset:auto 3% 4%;pointer-events:none;text-shadow:0 2px 6px #000}#speed{font:bold italic 64px Arial}#map{background:#081226df;border-radius:12px;float:right}#race{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:#061228dc;padding:10px 20px;border-radius:12px;text-align:center}p{line-height:1.55;font-size:14px;color:#c7d3e7}#tip{position:fixed;bottom:3%;right:4%;font-size:13px;background:#0c1429d9;padding:9px 15px;border-radius:20px} [hidden]{display:none!important}@media(max-height:760px){section{top:64px;padding:14px;max-height:calc(100vh - 74px)}small{margin-top:10px}img{height:66px}header{padding-block:9px}h1{font-size:25px}}
+body>canvas{position:fixed;inset:0;z-index:0}section,#hud,#tip{z-index:1}#hud{bottom:5%}#map{float:left;margin-right:18px}#map.full{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);height:85vh;max-width:94vw;object-fit:contain;z-index:4}#count{position:fixed;top:32%;width:100%;left:0;text-align:center;font:bold italic 95px Arial;color:var(--a)}#fuel{background:#081020db;border-radius:10px;display:inline-block;padding:8px 14px}#speed{display:inline-block;margin-top:28px}#hud{text-align:right}#info{margin:8px 0}#race{white-space:nowrap}.row:has(.car){display:grid;grid-template-columns:repeat(3,1fr)}#cockpit{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}body:has(#cockpit:not([hidden])) #hud{z-index:2;bottom:2%}body:has(#cockpit:not([hidden])) #map:not(.full){width:155px;height:auto}body:has(#cockpit:not([hidden])) #speed{font-size:32px}body:has(#cockpit:not([hidden])) #info{font-size:12px}#fuel{font-size:13px}section{z-index:3}header{z-index:4}#original,#snow{margin-top:6px;width:100%;padding:6px;font-size:13px}#snow{color:#aceafa}</style><link rel="stylesheet" href="trim.css"><link rel="stylesheet" href="touch.css"><body class="locked">
+<style>
+#auth .brand{font:italic 900 clamp(31px,4vw,42px)/1.09 "Segoe UI",Arial,sans-serif;letter-spacing:-1.6px;margin:0 0 20px}
+#auth .brand em{display:block;color:#ffacba}
+#auth #playWeb{width:100%;font-weight:750;font-size:17px}
+#auth #playWeb:disabled{cursor:progress;animation:loading 1s ease-in-out infinite alternate}
+#auth #authError{margin:14px 0 0;color:#ffcf9a;line-height:1.4}
+#auth p{margin:0 0 20px;line-height:1.5;color:#e1def0}
+#auth #authError:empty{display:none}
+@keyframes loading{to{opacity:.7}}
+@media(max-height:460px){body.locked #auth{padding:18px;max-height:95dvh;overflow:auto}#auth .brand{font-size:26px;margin-bottom:8px}#auth p{margin-bottom:10px}}
+</style>
+<div id="auth"><h1 class="brand">Đua xe <em>đường phố</em></h1>
+<p>Tiến trình được lưu trên trình duyệt này. Nên dùng Wi-Fi khi chơi lần đầu.</p>
+<button type="button" id="playWeb" disabled class="primary">Chơi ngay</button>
+<div id="authError" role="status" aria-live="polite"></div></div>
+
+<div id="sync" role="alert" hidden></div>
+<canvas id="cockpit" hidden></canvas><header><b id="gold"></b><button id="garage" aria-label="Cửa hàng" title="Cửa hàng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10v11h18V10M9 21v-7h6v7M2 8l2-5h16l2 5v1a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V8ZM8 3 7 9m5-6v6m4-6 1 6"/></svg></button><button id="gear" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m10 2-.5 2.2-2.1.9L5.5 4 3 6.7l1.1 2-.8 2L1.5 11v3l2.1.6.9 2-1 1.8L6 21l2-1.2 1.9.8.5 2h3.4l.5-2 2-.9 1.9 1.1 2.5-2.6-1.1-2 .8-2 2.1-.6v-3.2l-2.2-.6-.8-2 1-1.8-2.6-2.5-1.9 1.2-2-.8-.6-2Z"/><circle cx="12" cy="12" r="3.6"/></svg></button></header>
+<section id="menu"><small>TAY LÁI</small><div class="row"><button class="person"><span class="eighteen">18</span>Android 18</button><button class="person"><img src="Amycard.jpg">Amy</button><button id="aa" class="person" hidden><span style="display:grid;place-items:center;height:65px;background:linear-gradient(130deg,#243d5a,#2c5260);font-size:28px;color:#b0f9de">AA</span>AA</button><button id="bb" class="person" hidden><span style="display:grid;place-items:center;height:65px;background:linear-gradient(130deg,#243d5a,#2c5260);font-size:28px;color:#b0f9de">BB</span>BB</button><button id="cc" class="person" hidden><span style="display:grid;place-items:center;height:65px;background:linear-gradient(130deg,#243d5a,#2c5260);font-size:28px;color:#b0f9de">CC</span>CC</button></div>
+<select id="custom" hidden style="margin-top:8px;width:100%"></select><button id="spinAA" hidden style="margin-top:6px;width:100%">↻ Xoay AA</button><small>PHƯƠNG TIỆN</small><div class="row"><button class="car">Yaiba</button><button class="car">SLK 55</button><button class="car">Slingshot</button><button class="car">RZR</button><button class="car">C63 DTM</button><button class="car">Future</button><button hidden class="car" id="dragon">Dragon</button></div>
+<div id="stats"></div><button id="upgrade"></button>
+<div class="row"><input id="code" placeholder="Nhập giftcode"><button id="claim" style="flex:.55">Nhận</button></div><div id="msg"></div>
+<button id="resume" hidden style="width:100%;margin-top:10px">Tiếp tục</button><div class="row"><button class="primary" id="go" disabled>Đang tải…</button><button id="free" disabled>Dạo phố</button><button id="myHome">Nhà tôi</button></div>
+</section>
+<div id="tip">Kéo để xoay xe　•　Lăn chuột để thu phóng</div>
+<section hidden id="settings"><h1>Cài đặt</h1>
+<label>Góc nhìn<select id="cam"><option>Thứ ba</option><option>Buồng lái</option><option>Nắp ca-pô</option><option>Khán đài</option></select></label>
+<label>Đồ họa<select id="quality"><option>Thấp</option><option selected>Cân bằng</option><option>Cao</option><option>Cực đại</option></select></label>
+<label>Thời tiết<select id="mood"><option>Đêm</option><option>Hoàng hôn</option><option>Mưa / tuyết</option><option selected>Ban ngày</option><option>Đêm mưa</option></select></label>
+<label>Độ sáng<input type="range" id="light" min="60" max="180" value="98"></label>
+<div id="songs">
+<label>Bài hát<select id="song"><option>We Come Alive</option><option>We Come Alive Part 2</option></select></label>
+<label>Phiên bản<select id="mix"><option>Có lời</option><option>Không lời</option><option>Chỉ giọng hát</option><option>Tắt nhạc</option></select></label>
+<label>Nhạc nền<input type="range" id="music" value="40"></label>
+<div id="musicNote" role="status"></div></div>
+<label>Pet bay theo<select id="petChoice"><option>Tắt</option><option selected>Mai</option><option>Mochi</option></select></label>
+<label>Tiếng pet<input id="petVolume" type="range" min="0" max="100" value="60"></label>
+<label>Tắt mọi âm thanh<input id="silence" type="checkbox"></label>
+<label>Động cơ<input type="range" id="motor" value="50"></label>
+<label>Hỗ trợ ôm cua<input type="checkbox" id="assist" checked></label>
+<details><summary>Phím điều khiển</summary>
+<p><b>Xe</b>　W ga · S phanh · Z lùi · Space phanh gấp<br>I giữ tốc độ · 1/2 chỉnh tốc độ · U quay đầu trên cầu tuyết<br>M bản đồ · C góc nhìn · F đổ xăng · G cửa hàng · R đua lại<br>Dừng xe và nhấn F · Tại trạm đổ ngay, gọi tiếp tế chờ 10 giây · X hủy<br>O cửa gara · B cất xe khi đã dừng</p>
+<p><b>Đi bộ</b>　E lên, xuống xe · WASD di chuyển<br>Shift chạy · Space nhảy · F thử món · V vòng quay</p>
+<p><b>Nhà</b>　N vào, ra · B cầu thang · J ăn · L ngủ · V TV<br>K chơi rắn · E đứng dậy · P tạm dừng rắn</p>
+<p><b>Ao sau nhà</b>　V câu / rời · WASD ngắm · Space thả và giật khi cá cắn. Giữ rồi nhả Space để kéo cá. B bán cả giỏ.</p>
+<p><b>Amy Karmis</b>　Q nhìn gần / trở lại · F vẫy tay<br>R nhảy · H xoa đầu</p>
+<p><b>TV</b>　V mở · X tắt trong phòng<br>Shift +10 giây · Ctrl −10 giây · F toàn màn hình</p>
+<p><b>Rồng</b>　Chuột hoặc A/D để lái · W/S nâng hạ · Giữ chuột hoặc Space tăng tốc · C đổi góc</p><p><b>Pet ngoài phố</b>　J vẫy tay · K nhảy · L xoa đầu · L hai lần để trêu</p><p><b>Ba Đình</b>　Dừng xe, nhấn P để ngắm quảng trường. 　Đi qua cầu 03 ở chân đường đua tuyết. Qua cầu 02 để trở lại.</p></details>
+<div class="row"><span id="profileName"></span><button id="logout">Đăng xuất</button></div><hr><button id="rescue">T · Cứu hộ</button> <button class="primary" id="back">Quay lại</button></section>
+<link rel="stylesheet" href="timing.css">
+<div id="hud" hidden><div id="supply" hidden role="status"><div>TIẾP TẾ <b id="supplyTime"></b></div><span id="supplyCost"></span><div class="meter"><i id="supplyBar"></i></div><small>X · Hủy</small></div><div id="timing" hidden><span id="checkpoint"></span><b id="lapClock"></b></div><div id="record" hidden><span>KỶ LỤC</span><b id="lapBest"></b></div><div id="banner" hidden aria-live="polite"></div><div id="count"></div><div id="race"></div><canvas id="map" width="224" height="164"></canvas><span id="speed">0</span> <span id="unit">km/h</span><div id="info"></div><div id="fuel"></div></div>
+<dialog id="wheelAsk" aria-labelledby="wheelTitle"><div class="eyebrow">VÒNG QUAY　 /　 PHỐ TUYẾT</div>
+<h2 id="wheelTitle">Bạn muốn xem toàn cảnh chứ?</h2>
+<div class="row"><button class="primary" id="wheelYes" autofocus>Có</button><button id="wheelNo">Không</button></div></dialog>
+<dialog id="tvAsk"><div class="eyebrow">TV　 /　 PHÒNG KHÁCH</div><h2 id="tvQuestion">Bạn muốn bật TV?</h2>
+<div class="row"><button id="tvYes" class="primary">Có</button><button id="tvNo">Không</button></div></dialog>
+<input type="file" accept="video/*" hidden id="openFilm">
+<div id="theater" hidden>
+<video id="movie" playsinline preload="none"></video><canvas id="movieScale" hidden></canvas>
+<div id="theaterBar"><strong id="filmName">Hôn Lễ Của Em</strong><button id="leaveFilm">← Về phòng</button><button id="offFilm">Tắt TV</button></div>
+<div id="seekHint" hidden></div><div id="filmError" role="status" hidden></div>
+<div id="controller">
+<input type="range" min="0" max="1" value="0" step=".1" id="timeline" aria-label="Tua phim">
+<div class="tvTools"><button id="playFilm" aria-label="Phát hoặc dừng">Ⅱ</button><button id="rewindFilm" title="Ctrl">−10s</button><button id="forwardFilm" title="Shift">+10s</button>
+<span id="filmClock"></span><div class="push"></div><button id="muteFilm">Tiếng</button><input id="filmVolume" type="range" min="0" max="100" value="80" aria-label="Âm lượng">
+<button id="filmPrefs" aria-label="Cài đặt phim">⚙</button><button id="fullFilm" aria-label="Toàn màn hình">⛶</button></div>
+<div id="filmSettings" hidden><label>Chất lượng<select id="resolution"><option>1080p · Gốc</option><option>720p</option><option>480p</option></select></label>
+<label>Tốc độ<select id="filmRate"><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select></label>
+<div>Shift +10 giây　·　Ctrl −10 giây</div></div></div>
+</div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="./launch.js"></script></body></html>
+
